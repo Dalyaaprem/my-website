@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ My Favorites | GourmetGo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #2D3047;
+            --accent: #00A896;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --gray: #6C757D;
+            --gray-light: #E9ECEF;
+            --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #FF3D00 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 0.5rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        /* MAIN CONTENT */
+        .favorites-container {
+            max-width: 1400px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .favorites-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .favorites-header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .favorites-header p {
+            color: var(--gray);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* FAVORITES GRID */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .favorite-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .favorite-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .favorite-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--danger);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 2;
+        }
+
+        .favorite-badge:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .favorite-image {
+            height: 180px;
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+            position: relative;
+        }
+
+        .favorite-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.3) 100%);
+        }
+
+        .favorite-info {
+            padding: 1.8rem;
+        }
+
+        .favorite-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.2rem;
+        }
+
+        .favorite-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--warning);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .rating i {
+            font-size: 0.8rem;
+        }
+
+        .favorite-cuisine {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .favorite-cuisine i {
+            color: var(--primary);
+        }
+
+        .favorite-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .detail-item i {
+            color: var(--primary);
+            width: 20px;
+            font-size: 1.1rem;
+        }
+
+        .favorite-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.9rem 1rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .order-btn {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        .view-btn {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid var(--light);
+        }
+
+        .view-btn:hover {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* EMPTY STATE */
+        .empty-favorites {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            color: var(--gray-light);
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .empty-favorites h3 {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .empty-favorites p {
+            color: var(--gray);
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .browse-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1.2rem 2.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.4);
+        }
+
+        /* FOOTER */
+        .footer {
+            background: var(--secondary);
+            color: white;
+            padding: 4rem 2rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .favorites-container {
+                padding: 0 1rem;
+                margin: 2rem auto;
+            }
+            
+            .favorites-header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .favorites-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .favorite-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .favorites-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .empty-favorites {
+                padding: 4rem 1.5rem;
+            }
+            
+            .empty-icon {
+                font-size: 4rem;
+            }
+            
+            .empty-favorites h3 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <span class="brand-text">GourmetGo</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="restaurants.html" class="nav-link">
+                    <i class="fas fa-store"></i> Restaurants
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <i class="fas fa-history"></i> Orders
+                </a>
+                <a href="favourite.html" class="nav-link active">
+                    <i class="fas fa-heart"></i> Favorites
+                </a>
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-user-circle"></i> Dashboard
+                </a>
+                <a href="login.html" class="nav-link">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="favorites-container">
+        <div class="favorites-header">
+            <h1><i class="fas fa-heart" style="color: var(--primary); margin-right: 15px;"></i>My Favorite Restaurants</h1>
+            <p>Your saved restaurants for quick access. Reorder your favorites with one click!</p>
+        </div>
+
+        <!-- Favorites Grid -->
+        <div class="favorites-grid" id="favoritesGrid">
+            <!-- Favorites will be loaded here by JavaScript -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-favorites" id="emptyFavorites" style="display: none;">
+            <div class="empty-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h3>No favorites yet</h3>
+            <p>Start exploring restaurants and add your favorites to this list for quick access. Your saved restaurants will appear here.</p>
+            <a href="index.html" class="browse-btn">
+                <i class="fas fa-search"></i> Browse Restaurants
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 GourmetGo. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sample restaurant data (same as in restaurants.html)
+        const restaurantData = [
+            {
+                id: 1,
+                name: "Bella Napoli",
+                cuisine: "Italian • Pizza • Fine Dining",
+                rating: "4.8",
+                deliveryTime: "25-35 min",
+                distance: "1.2 miles",
+                priceRange: "$$$",
+                icon: "fa-pizza-slice"
+            },
+            {
+                id: 2,
+                name: "Tokyo Sushi",
+                cuisine: "Japanese • Sushi • Asian",
+                rating: "4.9",
+                deliveryTime: "20-30 min",
+                distance: "0.8 miles",
+                priceRange: "$$",
+                icon: "fa-fish"
+            },
+            {
+                id: 3,
+                name: "Burger House",
+                cuisine: "American • Burgers • Fast Food",
+                rating: "4.5",
+                deliveryTime: "15-25 min",
+                distance: "1.5 miles",
+                priceRange: "$",
+                icon: "fa-hamburger"
+            },
+            {
+                id: 4,
+                name: "Mumbai Masala",
+                cuisine: "Indian • Curry • Vegetarian",
+                rating: "4.7",
+                deliveryTime: "30-40 min",
+                distance: "2.3 miles",
+                priceRange: "$$",
+                icon: "fa-pepper-hot"
+            },
+            {
+                id: 5,
+                name: "Parisian Cafe",
+                cuisine: "French • Bakery • Cafe",
+                rating: "4.6",
+                deliveryTime: "20-30 min",
+                distance: "1.1 miles",
+                priceRange: "$$",
+                icon: "fa-coffee"
+            },
+            {
+                id: 6,
+                name: "Mexican Fiesta",
+                cuisine: "Mexican • Tacos • Street Food",
+                rating: "4.4",
+                deliveryTime: "15-25 min",
+                distance: "0.9 miles",
+                priceRange: "$",
+                icon: "fa-pepper-hot"
+            }
+        ];
+
+        // Load favorites on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFavorites();
+        });
+
+        function loadFavorites() {
+            const favoritesGrid = document.getElementById('favoritesGrid');
+            const emptyFavorites = document.getElementById('emptyFavorites');
+            
+            // Get favorite IDs from localStorage
+            let favoriteIds = JSON.parse(localStorage.getItem('gourmetgo_favorites')) || [];
+            
+            // Clear existing content
+            favoritesGrid.innerHTML = '';
+            
+            // Check if there are favorites
+            if (favoriteIds.length === 0) {
+                emptyFavorites.style.display = 'block';
+                return;
+            }
+            
+            // Hide empty state
+            emptyFavorites.style.display = 'none';
+            
+            // Find restaurants that match the favorite IDs
+            const favorites = restaurantData.filter(restaurant => 
+                favoriteIds.includes(restaurant.id)
+            );
+            
+            // Add each favorite to the grid
+            favorites.forEach(favorite => {
+                const card = document.createElement('div');
+                card.className = 'favorite-card';
+                card.innerHTML = `
+                    <div class="favorite-badge" onclick="removeFavorite(${favorite.id})" title="Remove from favorites">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <div class="favorite-image">
+                        <i class="fas ${favorite.icon}"></i>
+                    </div>
+                    <div class="favorite-info">
+                        <div class="favorite-header">
+                            <h3 class="favorite-name">${favorite.name}</h3>
+                            <div class="rating">
+                                <i class="fas fa-star"></i> ${favorite.rating}
+                            </div>
+                        </div>
+                        <p class="favorite-cuisine">
+                            <i class="fas fa-utensils"></i>
+                            ${favorite.cuisine}
+                        </p>
+                        <div class="favorite-details">
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>${favorite.deliveryTime} delivery</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${favorite.distance} away</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span>${favorite.priceRange}</span>
+                            </div>
+                        </div>
+                        <div class="favorite-actions">
+                            <button class="action-btn order-btn" onclick="orderFromFavorite(${favorite.id})">
+                                <i class="fas fa-shopping-cart"></i>
+                                Order Now
+                            </button>
+                            <button class="action-btn view-btn" onclick="viewMenu(${favorite.id})">
+                                <i class="fas fa-eye"></i>
+                                View Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                favoritesGrid.appendChild(card);
+            });
+        }
+
+        function removeFavorite(restaurantId) {
+            if (confirm('Remove this restaurant from favorites?')) {
+                // Get current favorites
+                let favoriteIds = JSON.parse(localStorage.getItem('gourmetgo_favorites')) || [];
+                
+                // Remove the restaurant ID
+                favoriteIds = favoriteIds.filter(id => id !== restaurantId);
+                
+                // Save back to localStorage
+                localStorage.setItem('gourmetgo_favorites', JSON.stringify(favoriteIds));
+                
+                // Show notification
+                showNotification('Restaurant removed from favorites!', 'success');
+                
+                // Reload the favorites
+                loadFavorites();
+            }
+        }
+
+        function orderFromFavorite(restaurantId) {
+            // Find the restaurant
+            const restaurant = restaurantData.find(r => r.id === restaurantId);
+            
+            if (restaurant) {
+                showNotification(`Opening order menu for ${restaurant.name}...`, 'info');
+                // In a real app, you would redirect to the restaurant's order page
+                setTimeout(() => {
+                    window.location.href = 'restaurants.html';
+                }, 1000);
+            }
+        }
+
+        function viewMenu(restaurantId) {
+            // Find the restaurant
+            const restaurant = restaurantData.find(r => r.id === restaurantId);
+            
+            if (restaurant) {
+                showNotification(`Loading ${restaurant.name} menu...`, 'info');
+                // In a real app, you would show a modal with the menu
+                setTimeout(() => {
+                    alert(`Menu for ${restaurant.name}:\n\n• Item 1: $12.99\n• Item 2: $15.99\n• Item 3: $9.99\n\n(Full menu coming soon!)`);
+                }, 500);
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}" 
+                       style="color: ${type === 'success' ? 'var(--success)' : 'var(--primary)'}; font-size: 1.3rem;"></i>
+                    <span>${message}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 1.2rem; color: #666; cursor: pointer; margin-left: 20px;">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Style the notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 30px;
+                right: 30px;
+                background: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+                border-left: 5px solid ${type === 'success' ? 'var(--success)' : 'var(--primary)'};
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 3000);
+            
+            // Add CSS animations if not already added
+            if (!document.getElementById('notificationAnimations')) {
+                const style = document.createElement('style');
+                style.id = 'notificationAnimations';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+    </script>
+</body>
+</html>

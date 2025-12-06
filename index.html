@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ GourmetGo | Premium Food Delivery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS VARIABLES & RESET ===== */
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E55A2B;
+            --secondary: #2D3047;
+            --accent: #00A896;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --gray: #6C757D;
+            --gray-light: #E9ECEF;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #FF3D00 100%);
+            --gradient-secondary: linear-gradient(135deg, #2D3047 0%, #1A1C2E 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===== LOADER ===== */
+        #app-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--light);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader-content {
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .loader-logo {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .loader-spinner {
+            width: 70px;
+            height: 70px;
+            border: 4px solid var(--gray-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 2rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+            padding: 0.5rem 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .brand:hover .brand-logo {
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.6rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* FIXED: Better organized nav menu */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            position: relative;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 0.5rem 0.8rem;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            border-radius: 8px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 70%;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 1rem;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        /* Cart Button */
+        .cart-btn {
+            position: relative;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .cart-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--dark);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .menu-toggle:hover {
+            background: var(--gray-light);
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            padding: 120px 2rem 80px;
+            background: linear-gradient(135deg, rgba(45, 48, 71, 0.95) 0%, rgba(0, 168, 150, 0.95) 100%), 
+                        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 107, 53, 0.3) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #FFFFFF, #FFD7C2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            display: flex;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 8px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .search-box:focus-within {
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 1.2rem;
+            z-index: 2;
+            opacity: 0.8;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.3);
+        }
+
+        .search-btn {
+            padding: 1.1rem 2rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            letter-spacing: 0.5px;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Stats */
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            text-align: center;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .hero-stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #FFD7C2, #FFFFFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .app-container {
+            max-width: 1400px;
+            margin: -40px auto 0;
+            padding: 0 2rem 4rem;
+            position: relative;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .sidebar-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--secondary);
+            margin-bottom: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .sidebar-title i {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .action-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--light);
+            color: var(--dark);
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .action-btn i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        /* ===== RESTAURANT CARDS ===== */
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .restaurant-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        /* FIXED: Correct restaurant badge positioning */
+        .restaurant-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        /* FIXED: Proper restaurant image display */
+        .restaurant-image {
+            height: 180px;
+            width: 100%;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            position: relative;
+        }
+
+        .restaurant-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.3) 100%);
+        }
+
+        .restaurant-info {
+            padding: 1.5rem;
+        }
+
+        .restaurant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .restaurant-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--warning);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .restaurant-cuisine {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .restaurant-cuisine i {
+            color: var(--primary);
+        }
+
+        .restaurant-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--gray-light);
+        }
+
+        .price-range {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .order-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .order-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .favorite-btn {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            color: #ccc;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .favorite-btn:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .favorite-btn.active {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            color: white;
+        }
+
+        /* Section Styles */
+        .section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* ===== CART MODAL ===== */
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100%;
+            background: white;
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.4s ease;
+        }
+
+        .cart-modal.active {
+            right: 0;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .cart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-cart {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-cart:hover {
+            background: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .item-image {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .quantity {
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            width: 35px;
+            height: 35px;
+            background: rgba(220, 53, 69, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--danger);
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 2px solid var(--gray-light);
+            background: var(--light);
+        }
+
+        .cart-summary {
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-top: 2px dashed var(--gray-light);
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+                order: 2;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .nav-menu {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 1.5rem;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                transform: translateY(-100%);
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+                z-index: 999;
+            }
+            
+            .nav-menu.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .hero {
+                padding: 100px 1rem 60px;
+            }
+            
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .search-box {
+                flex-direction: column;
+                background: transparent;
+                box-shadow: none;
+                gap: 1rem;
+                border: none;
+                padding: 0;
+            }
+            
+            .search-input {
+                padding: 1rem 1rem 1rem 3rem;
+                background: rgba(255, 255, 255, 0.15);
+                border: 2px solid rgba(255, 255, 255, 0.3);
+            }
+            
+            .search-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .cart-modal {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .restaurant-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-stats {
+                gap: 1.5rem;
+            }
+            
+            .hero-stat-value {
+                font-size: 1.8rem;
+            }
+            
+            .section {
+                padding: 1.5rem;
+            }
+        }
+
+        /* ===== MENU MODAL ===== */
+        .menu-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+
+        .menu-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .menu-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .close-menu {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-menu:hover {
+            transform: rotate(90deg);
+        }
+
+        .menu-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .menu-header h2 {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-category {
+            margin-bottom: 2rem;
+        }
+
+        .menu-category h3 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--light);
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .menu-item:hover {
+            background: var(--gray-light);
+            transform: translateX(5px);
+        }
+
+        .item-details h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .item-details p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .add-to-cart-btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-to-cart-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        /* How It Works Steps */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .step-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .step-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .step-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Offers Grid */
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .offer-card {
+            padding: 1.5rem;
+            border-radius: 12px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .offer-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .offer-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .offer-content h3 {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .offer-content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .offer-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .offer-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="app-loader">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <div class="loader-spinner"></div>
+            <h2 style="color: var(--secondary); margin-bottom: 0.5rem; font-size: 1.8rem; font-family: 'Montserrat', sans-serif;">GourmetGo</h2>
+            <p style="color: var(--gray);">Loading delicious options...</p>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <span class="brand-text">GourmetGo</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link active">
+                    <i class="fas fa-home nav-icon"></i> Home
+                </a>
+                <a href="restaurants.html" class="nav-link">
+                    <i class="fas fa-store nav-icon"></i> Restaurants
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <i class="fas fa-history nav-icon"></i> Orders
+                </a>
+                <a href="favourite.html" class="nav-link">
+                    <i class="fas fa-heart nav-icon"></i> Favorites
+                </a>
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-user-circle nav-icon"></i> Dashboard
+                </a>
+                <a href="login.html" class="nav-link">
+                    <i class="fas fa-sign-in-alt nav-icon"></i> Login
+                </a>
+                
+                <button class="cart-btn" id="cartToggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Savor the Flavor,<br>Delivered to You</h1>
+            <p class="hero-subtitle">
+                Experience premium food delivery from the finest restaurants in town. 
+                Fresh, fast, and fabulous – your culinary journey begins here.
+            </p>
+            
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" 
+                           id="searchInput" 
+                           class="search-input" 
+                           placeholder="What are you craving today?">
+                    <button class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i> Search Restaurants
+                    </button>
+                </div>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">250+</div>
+                    <div class="hero-stat-label">Premium Restaurants</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">15min</div>
+                    <div class="hero-stat-label">Avg Delivery Time</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">4.8★</div>
+                    <div class="hero-stat-label">Customer Rating</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">98%</div>
+                    <div class="hero-stat-label">Satisfaction Rate</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-filter"></i> Quick Filters
+                    </h3>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--secondary);">Cuisine Type</label>
+                        <select class="search-input" id="cuisineFilter" style="width: 100%; padding: 0.8rem; border-radius: 10px; border: 2px solid var(--gray-light); background: white; color: var(--dark);">
+                            <option value="all">All Cuisines</option>
+                            <option value="italian">Italian</option>
+                            <option value="asian">Asian</option>
+                            <option value="mexican">Mexican</option>
+                            <option value="american">American</option>
+                            <option value="vegetarian">Vegetarian</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--secondary);">Delivery Time</label>
+                        <select class="search-input" id="deliveryFilter" style="width: 100%; padding: 0.8rem; border-radius: 10px; border: 2px solid var(--gray-light); background: white; color: var(--dark);">
+                            <option value="all">Any Time</option>
+                            <option value="fast">Under 30 minutes</option>
+                            <option value="medium">30-45 minutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-bolt"></i> Quick Actions
+                    </h3>
+                    <div class="action-grid">
+                        <button class="action-btn" onclick="toggleCart()">
+                            <i class="fas fa-shopping-cart"></i>
+                            <div>
+                                <div style="font-weight: 600;">View Cart</div>
+                                <div style="font-size: 0.85rem; opacity: 0.8;" id="cartSummary">0 items • $0.00</div>
+                            </div>
+                        </button>
+                        <button class="action-btn" onclick="window.location.href='favourite.html'">
+                            <i class="fas fa-heart"></i>
+                            <div>
+                                <div style="font-weight: 600;">My Favorites</div>
+                                <div style="font-size: 0.85rem; opacity: 0.8;" id="favoritesCount">0 saved</div>
+                            </div>
+                        </button>
+                        <button class="action-btn" onclick="window.location.href='orders.html'">
+                            <i class="fas fa-history"></i>
+                            <div>
+                                <div style="font-weight: 600;">My Orders</div>
+                                <div style="font-size: 0.85rem; opacity: 0.8;">Track & view</div>
+                            </div>
+                        </button>
+                        <button class="action-btn" onclick="window.location.href='dashboard.html'">
+                            <i class="fas fa-user-circle"></i>
+                            <div>
+                                <div style="font-weight: 600;">Dashboard</div>
+                                <div style="font-size: 0.85rem; opacity: 0.8;">Account & stats</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Featured Restaurants -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-crown"></i> Premium Restaurants
+                        </h2>
+                        <a href="restaurants.html" style="color: var(--primary); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                            View All <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="restaurant-grid" id="restaurantGrid">
+                        <!-- RESTAURANT CARDS WILL BE LOADED HERE -->
+                    </div>
+                </section>
+
+                <!-- How It Works -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-play-circle"></i> How It Works
+                        </h2>
+                    </div>
+                    
+                    <div class="steps-grid">
+                        <div class="step-card">
+                            <div class="step-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h3>Discover</h3>
+                            <p>Browse curated restaurants and menus</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <h3>Customize</h3>
+                            <p>Personalize your order with preferences</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <h3>Secure Payment</h3>
+                            <p>Pay safely with multiple options</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-icon">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <h3>Track & Enjoy</h3>
+                            <p>Follow your order in real-time</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Special Offers -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-tag"></i> Special Offers
+                        </h2>
+                        <a href="#" onclick="showAllOffers()" style="color: var(--primary); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                            See All <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="offers-grid">
+                        <div class="offer-card" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+                            <div class="offer-badge">Limited Time</div>
+                            <div class="offer-content">
+                                <h3>FIRST ORDER</h3>
+                                <h2>30% OFF</h2>
+                                <p style="opacity: 0.9; margin-bottom: 1.5rem; font-size: 0.95rem;">Use code: WELCOME30</p>
+                                <button class="offer-btn" onclick="claimOffer('WELCOME30')">
+                                    <i class="fas fa-gift"></i> Claim Offer
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="offer-card" style="background: linear-gradient(135deg, var(--secondary), #1A1C2E);">
+                            <div class="offer-badge">Popular</div>
+                            <div class="offer-content">
+                                <h3>FREE DELIVERY</h3>
+                                <h2>On Orders $25+</h2>
+                                <p style="opacity: 0.9; margin-bottom: 1.5rem; font-size: 0.95rem;">Valid for all restaurants</p>
+                                <button class="offer-btn" onclick="showRestaurants()" style="color: var(--secondary);">
+                                    <i class="fas fa-shopping-bag"></i> Order Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <h3 class="cart-title">
+                <i class="fas fa-shopping-cart"></i> Your Cart
+            </h3>
+            <button class="close-cart" onclick="toggleCart()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--gray);">
+                <i class="fas fa-shopping-bag" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <h3 style="margin-bottom: 0.5rem;">Your cart is empty</h3>
+                <p>Add delicious items to get started!</p>
+            </div>
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <span id="deliveryFee">$2.99</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="cartTotal">$2.99</span>
+                </div>
+            </div>
+            
+            <button class="checkout-btn" id="checkoutBtn" onclick="processCheckout()" disabled>
+                <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div class="menu-modal" id="menuModal">
+        <div class="menu-content">
+            <button class="close-menu" onclick="closeMenuModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="menu-header" id="menuHeader">
+                <h2>Menu</h2>
+                <p style="color: var(--gray);">Browse and add items to your cart</p>
+            </div>
+            <div class="menu-items" id="menuItems">
+                <!-- Menu items will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="background: var(--secondary); color: white; padding: 3rem 2rem 2rem; margin-top: 4rem;">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.8rem; margin-bottom: 1rem; font-family: 'Montserrat', sans-serif;">GourmetGo</h3>
+                <p style="opacity: 0.8;">Premium food delivery service</p>
+            </div>
+            <div style="text-align: center; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <p>&copy; 2024 GourmetGo. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== MAIN APP INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        function initializeApp() {
+            setTimeout(() => {
+                document.getElementById('app-loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('app-loader').style.display = 'none';
+                    loadRestaurants();
+                    setupEventListeners();
+                    updateCartDisplay();
+                    updateFavoritesCount();
+                    
+                    // Check login status
+                    checkLoginStatus();
+                }, 500);
+            }, 1500);
+        }
+
+        // ===== EVENT LISTENERS =====
+        function setupEventListeners() {
+            // Menu toggle
+            document.getElementById('menuToggle').addEventListener('click', toggleMenu);
+            
+            // Cart toggle
+            document.getElementById('cartToggle').addEventListener('click', toggleCart);
+            document.getElementById('cartOverlay').addEventListener('click', toggleCart);
+            
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            // Filter functionality
+            document.getElementById('cuisineFilter').addEventListener('change', applyFilters);
+            document.getElementById('deliveryFilter').addEventListener('change', applyFilters);
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.nav-menu') && !e.target.closest('.menu-toggle')) {
+                    closeMenu();
+                }
+            });
+        }
+
+        function toggleMenu() {
+            const navMenu = document.getElementById('navMenu');
+            const icon = document.querySelector('.menu-toggle i');
+            
+            navMenu.classList.toggle('active');
+            if (navMenu.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        }
+
+        function closeMenu() {
+            const navMenu = document.getElementById('navMenu');
+            const icon = document.querySelector('.menu-toggle i');
+            
+            navMenu.classList.remove('active');
+            icon.classList.remove('fa-times');
+            icon.classList.add('fa-bars');
+        }
+
+        function toggleCart() {
+            const cartModal = document.getElementById('cartModal');
+            const cartOverlay = document.getElementById('cartOverlay');
+            
+            cartModal.classList.toggle('active');
+            cartOverlay.classList.toggle('active');
+            
+            if (cartModal.classList.contains('active')) {
+                updateCartDisplay();
+            }
+        }
+
+        // ===== RESTAURANT DATA =====
+        const restaurants = [
+            {
+                id: 1,
+                name: "Bella Napoli",
+                cuisine: "Italian • Pizza • Fine Dining",
+                rating: "4.8",
+                deliveryTime: "25-35 min",
+                deliveryTimeValue: "medium",
+                priceRange: "$$$",
+                image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                cuisineType: "italian",
+                featured: true,
+                badge: "Featured",
+                isFavorite: false,
+                menu: [
+                    {
+                        category: "Pizza",
+                        items: [
+                            { name: "Margherita Pizza", description: "Fresh mozzarella, tomato sauce, basil", price: 16.99 },
+                            { name: "Pepperoni Pizza", description: "Spicy pepperoni, mozzarella, tomato sauce", price: 18.99 },
+                            { name: "Quattro Formaggi", description: "Four cheese blend with white sauce", price: 19.99 }
+                        ]
+                    },
+                    {
+                        category: "Pasta",
+                        items: [
+                            { name: "Spaghetti Carbonara", description: "Egg yolk, pancetta, pecorino cheese", price: 14.99 },
+                            { name: "Fettuccine Alfredo", description: "Cream sauce, parmesan, parsley", price: 15.99 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Tokyo Sushi",
+                cuisine: "Japanese • Sushi • Asian",
+                rating: "4.9",
+                deliveryTime: "20-30 min",
+                deliveryTimeValue: "fast",
+                priceRange: "$$",
+                image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                cuisineType: "asian",
+                featured: true,
+                badge: "Trending",
+                isFavorite: true,
+                menu: [
+                    {
+                        category: "Sushi Rolls",
+                        items: [
+                            { name: "California Roll", description: "Crab, avocado, cucumber", price: 8.99 },
+                            { name: "Spicy Tuna Roll", description: "Fresh tuna, spicy mayo", price: 9.99 },
+                            { name: "Dragon Roll", description: "Eel, avocado, cucumber", price: 12.99 }
+                        ]
+                    },
+                    {
+                        category: "Sashimi",
+                        items: [
+                            { name: "Salmon Sashimi", description: "Fresh Norwegian salmon", price: 14.99 },
+                            { name: "Tuna Sashimi", description: "Bluefin tuna", price: 16.99 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "Burger House",
+                cuisine: "American • Burgers • Fast Food",
+                rating: "4.5",
+                deliveryTime: "15-25 min",
+                deliveryTimeValue: "fast",
+                priceRange: "$",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                cuisineType: "american",
+                featured: false,
+                badge: "",
+                isFavorite: false,
+                menu: [
+                    {
+                        category: "Burgers",
+                        items: [
+                            { name: "Classic Burger", description: "Beef patty, lettuce, tomato, cheese", price: 9.99 },
+                            { name: "Bacon Cheeseburger", description: "Double beef, bacon, cheese", price: 12.99 },
+                            { name: "Veggie Burger", description: "Plant-based patty, fresh veggies", price: 10.99 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                name: "Mumbai Masala",
+                cuisine: "Indian • Curry • Vegetarian",
+                rating: "4.7",
+                deliveryTime: "30-40 min",
+                deliveryTimeValue: "medium",
+                priceRange: "$$",
+                image: "https://images.unsplash.com/photo-1585937421612-70ca003675ed?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                cuisineType: "vegetarian",
+                featured: false,
+                badge: "",
+                isFavorite: false,
+                menu: [
+                    {
+                        category: "Curry",
+                        items: [
+                            { name: "Butter Chicken", description: "Tandoori chicken in tomato gravy", price: 16.99 },
+                            { name: "Palak Paneer", description: "Spinach with cottage cheese", price: 14.99 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                name: "Parisian Cafe",
+                cuisine: "French • Bakery • Cafe",
+                rating: "4.6",
+                deliveryTime: "20-30 min",
+                deliveryTimeValue: "fast",
+                priceRange: "$$",
+                image: "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                cuisineType: "vegetarian",
+                featured: false,
+                badge: "New",
+                isFavorite: true,
+                menu: [
+                    {
+                        category: "Breakfast",
+                        items: [
+                            { name: "Croissant & Coffee", description: "Fresh croissant with coffee", price: 8.99 },
+                            { name: "French Toast", description: "Brioche bread, maple syrup", price: 12.99 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 6,
+                name: "Mexican Fiesta",
+                cuisine: "Mexican • Tacos • Street Food",
+                rating: "4.4",
+                deliveryTime: "15-25 min",
+                deliveryTimeValue: "fast",
+                priceRange: "$",
+                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                cuisineType: "mexican",
+                featured: false,
+                badge: "",
+                isFavorite: false,
+                menu: [
+                    {
+                        category: "Tacos",
+                        items: [
+                            { name: "Beef Tacos", description: "3 tacos with beef, salsa", price: 11.99 },
+                            { name: "Chicken Tacos", description: "3 tacos with grilled chicken", price: 10.99 }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let filteredRestaurants = [...restaurants];
+        let favorites = [];
+
+        // ===== FAVORITES FUNCTIONS =====
+        function saveFavoritesToStorage() {
+            const favoriteIds = restaurants
+                .filter(restaurant => restaurant.isFavorite)
+                .map(restaurant => restaurant.id);
+            localStorage.setItem('gourmetgo_favorites', JSON.stringify(favoriteIds));
+        }
+
+        function loadFavoritesFromStorage() {
+            const savedFavorites = localStorage.getItem('gourmetgo_favorites');
+            if (savedFavorites) {
+                const favoriteIds = JSON.parse(savedFavorites);
+                restaurants.forEach(restaurant => {
+                    restaurant.isFavorite = favoriteIds.includes(restaurant.id);
+                });
+                favorites = restaurants.filter(r => r.isFavorite);
+                updateFavoritesCount();
+            }
+        }
+
+        // ===== RESTAURANT FUNCTIONS =====
+        function loadRestaurants() {
+            const restaurantGrid = document.getElementById('restaurantGrid');
+            restaurantGrid.innerHTML = '';
+            
+            filteredRestaurants.forEach(restaurant => {
+                const card = document.createElement('div');
+                card.className = 'restaurant-card';
+                card.innerHTML = `
+                    ${restaurant.badge ? `<div class="restaurant-badge">${restaurant.badge}</div>` : ''}
+                    <div class="restaurant-image" style="background: url('${restaurant.image}')"></div>
+                    <div class="restaurant-info">
+                        <div class="restaurant-header">
+                            <h3 class="restaurant-name">${restaurant.name}</h3>
+                            <div class="rating">
+                                <i class="fas fa-star"></i> ${restaurant.rating}
+                            </div>
+                        </div>
+                        <p class="restaurant-cuisine">
+                            <i class="fas fa-utensils"></i>
+                            ${restaurant.cuisine}
+                        </p>
+                        <div class="restaurant-footer">
+                            <div>
+                                <div style="font-size: 0.9rem; color: var(--gray); margin-bottom: 5px;">
+                                    <i class="fas fa-clock"></i> ${restaurant.deliveryTime}
+                                </div>
+                                <div class="price-range">${restaurant.priceRange}</div>
+                            </div>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <button class="favorite-btn ${restaurant.isFavorite ? 'active' : ''}" 
+                                        onclick="toggleFavorite(${restaurant.id}, event)" 
+                                        title="${restaurant.isFavorite ? 'Remove from favorites' : 'Add to favorites'}">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                                <button class="order-btn" onclick="viewMenu(${restaurant.id})">
+                                    <i class="fas fa-eye"></i>
+                                    View Menu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                restaurantGrid.appendChild(card);
+            });
+            
+            updateFavoritesCount();
+        }
+
+        function toggleFavorite(restaurantId, event) {
+            if (event) event.stopPropagation();
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            if (restaurant) {
+                restaurant.isFavorite = !restaurant.isFavorite;
+                
+                if (restaurant.isFavorite) {
+                    favorites.push(restaurant);
+                    showNotification('Added to Favorites!', 'success');
+                } else {
+                    favorites = favorites.filter(r => r.id !== restaurantId);
+                    showNotification('Removed from Favorites', 'warning');
+                }
+                
+                saveFavoritesToStorage();
+                loadRestaurants();
+            }
+        }
+
+        function updateFavoritesCount() {
+            const favoritesCount = favorites.length;
+            document.getElementById('favoritesCount').textContent = `${favoritesCount} saved`;
+        }
+
+        function performSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim().toLowerCase();
+            
+            if (!query) {
+                showNotification('Please enter something to search', 'info');
+                return;
+            }
+            
+            // Filter restaurants based on search query
+            filteredRestaurants = restaurants.filter(restaurant => 
+                restaurant.name.toLowerCase().includes(query) ||
+                restaurant.cuisine.toLowerCase().includes(query) ||
+                restaurant.cuisineType.toLowerCase().includes(query)
+            );
+            
+            // Apply current filters as well
+            applyFilters(true);
+            
+            if (filteredRestaurants.length > 0) {
+                showNotification(`Found ${filteredRestaurants.length} restaurants`, 'success');
+            } else {
+                showNotification('No restaurants found', 'warning');
+                filteredRestaurants = [...restaurants];
+                applyFilters(true);
+            }
+        }
+
+        function applyFilters(silent = false) {
+            const cuisineFilter = document.getElementById('cuisineFilter').value;
+            const deliveryFilter = document.getElementById('deliveryFilter').value;
+            
+            let results = [...restaurants];
+            
+            // Apply search filter if there's a search query
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (searchQuery) {
+                results = results.filter(restaurant => 
+                    restaurant.name.toLowerCase().includes(searchQuery) ||
+                    restaurant.cuisine.toLowerCase().includes(searchQuery)
+                );
+            }
+            
+            // Filter by cuisine
+            if (cuisineFilter !== 'all') {
+                results = results.filter(restaurant => restaurant.cuisineType === cuisineFilter);
+            }
+            
+            // Filter by delivery time
+            if (deliveryFilter !== 'all') {
+                results = results.filter(restaurant => {
+                    if (deliveryFilter === 'fast') return restaurant.deliveryTimeValue === 'fast';
+                    if (deliveryFilter === 'medium') return restaurant.deliveryTimeValue === 'medium';
+                    return true;
+                });
+            }
+            
+            filteredRestaurants = results;
+            loadRestaurants();
+            
+            if (!silent) {
+                showNotification(`Showing ${results.length} restaurants`, 'info');
+            }
+        }
+
+        // ===== MENU FUNCTIONS =====
+        function viewMenu(restaurantId) {
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            if (!restaurant) return;
+            
+            const menuModal = document.getElementById('menuModal');
+            const menuHeader = document.getElementById('menuHeader');
+            const menuItems = document.getElementById('menuItems');
+            
+            // Update modal header
+            menuHeader.innerHTML = `
+                <h2>${restaurant.name}</h2>
+                <p style="color: var(--gray);">${restaurant.cuisine} • ${restaurant.rating}★ • ${restaurant.deliveryTime}</p>
+            `;
+            
+            // Generate menu items
+            let menuHTML = '';
+            restaurant.menu.forEach(category => {
+                menuHTML += `
+                    <div class="menu-category">
+                        <h3>${category.category}</h3>
+                        ${category.items.map(item => `
+                            <div class="menu-item">
+                                <div class="item-details">
+                                    <h4>${item.name}</h4>
+                                    <p>${item.description}</p>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <div class="item-price">$${item.price.toFixed(2)}</div>
+                                    <button class="add-to-cart-btn" onclick="addToCartFromMenu(${restaurantId}, '${item.name}', ${item.price})">
+                                        <i class="fas fa-cart-plus"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            });
+            
+            menuItems.innerHTML = menuHTML;
+            menuModal.classList.add('active');
+        }
+
+        function closeMenuModal() {
+            const menuModal = document.getElementById('menuModal');
+            menuModal.classList.remove('active');
+        }
+
+        // ===== CART FUNCTIONS =====
+        let cart = [];
+
+        function addToCartFromMenu(restaurantId, itemName, itemPrice) {
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            
+            const existingItem = cart.find(item => 
+                item.name === itemName && item.restaurantId === restaurantId
+            );
+            
+            if (existingItem) {
+                existingItem.quantity++;
+                existingItem.totalPrice = existingItem.quantity * existingItem.price;
+            } else {
+                cart.push({
+                    id: Date.now(),
+                    name: itemName,
+                    price: itemPrice,
+                    quantity: 1,
+                    totalPrice: itemPrice,
+                    restaurantId: restaurantId,
+                    restaurantName: restaurant.name
+                });
+            }
+            
+            updateCartDisplay();
+            showNotification(`${itemName} added to cart!`, 'success');
+        }
+
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cartCount');
+            const cartSummary = document.getElementById('cartSummary');
+            const cartItems = document.getElementById('cartItems');
+            const subtotalEl = document.getElementById('subtotal');
+            const cartTotalEl = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = itemCount;
+            
+            const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+            const deliveryFee = subtotal > 25 ? 0 : 2.99;
+            const total = subtotal + deliveryFee;
+            
+            cartSummary.textContent = `${itemCount} items • $${subtotal.toFixed(2)}`;
+            subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('deliveryFee').textContent = deliveryFee === 0 ? 'FREE' : `$${deliveryFee.toFixed(2)}`;
+            cartTotalEl.textContent = `$${total.toFixed(2)}`;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div style="text-align: center; padding: 3rem 1rem; color: var(--gray);">
+                        <i class="fas fa-shopping-bag" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <h3 style="margin-bottom: 0.5rem;">Your cart is empty</h3>
+                        <p>Add delicious items to get started!</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                let itemsHTML = '';
+                cart.forEach((item, index) => {
+                    itemsHTML += `
+                        <div class="cart-item">
+                            <div class="item-image">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">${item.name}</div>
+                                <div style="font-size: 0.9rem; color: var(--gray);">${item.restaurantName}</div>
+                                <div class="item-price">$${item.totalPrice.toFixed(2)}</div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                                <span class="quantity">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                                <button class="remove-btn" onclick="removeFromCart(${index})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                cartItems.innerHTML = itemsHTML;
+                checkoutBtn.disabled = false;
+                
+                if (subtotal > 25 && deliveryFee === 0) {
+                    setTimeout(() => {
+                        showNotification('Free Delivery! Your order qualifies for free delivery!', 'success');
+                    }, 500);
+                }
+            }
+        }
+
+        function updateQuantity(index, change) {
+            if (cart[index]) {
+                cart[index].quantity += change;
+                
+                if (cart[index].quantity <= 0) {
+                    cart.splice(index, 1);
+                } else {
+                    cart[index].totalPrice = cart[index].quantity * cart[index].price;
+                }
+                
+                updateCartDisplay();
+            }
+        }
+
+        function removeFromCart(index) {
+            const itemName = cart[index].name;
+            cart.splice(index, 1);
+            updateCartDisplay();
+            showNotification(`${itemName} removed from cart`, 'warning');
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty!', 'error');
+                return;
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+            const deliveryFee = subtotal > 25 ? 0 : 2.99;
+            const total = subtotal + deliveryFee;
+            
+            // Check if user is logged in
+            if (!localStorage.getItem('isLoggedIn')) {
+                showNotification('Please login to proceed with checkout', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                return;
+            }
+            
+            showNotification('Processing your order...', 'info');
+            
+            setTimeout(() => {
+                toggleCart();
+                showNotification('Order Confirmed! 🎉', 'success');
+                
+                // Save order to localStorage
+                const order = {
+                    id: 'ORD-' + Date.now().toString().slice(-6),
+                    date: new Date().toLocaleDateString('en-US', { 
+                        weekday: 'short', 
+                        month: 'short', 
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    }),
+                    items: [...cart],
+                    total: total,
+                    status: 'pending'
+                };
+                
+                let orders = JSON.parse(localStorage.getItem('gourmetgo_orders')) || [];
+                orders.unshift(order);
+                localStorage.setItem('gourmetgo_orders', JSON.stringify(orders));
+                
+                // Clear cart
+                cart = [];
+                updateCartDisplay();
+                
+                // Redirect to orders page
+                setTimeout(() => {
+                    window.location.href = 'orders.html';
+                }, 2000);
+            }, 1500);
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existing = document.querySelectorAll('.notification');
+            existing.forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}" 
+                       style="color: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)'}; font-size: 1.2rem;"></i>
+                    <span style="font-weight: 500;">${message}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 1.1rem; color: #666; cursor: pointer; margin-left: 15px;">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 30px;
+                right: 30px;
+                background: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+                border-left: 5px solid ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)'};
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 4000);
+            
+            // Add CSS animations
+            if (!document.getElementById('notificationAnimations')) {
+                const style = document.createElement('style');
+                style.id = 'notificationAnimations';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function claimOffer(code) {
+            showNotification(`Code "${code}" has been applied to your account!`, 'success');
+        }
+
+        function showRestaurants() {
+            window.location.href = 'restaurants.html';
+        }
+
+        function showAllOffers() {
+            showNotification('All offers will be shown here!', 'info');
+        }
+
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn) {
+                const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                // Update nav links if needed
+            }
+            
+            // Load favorites from localStorage
+            loadFavoritesFromStorage();
+        }
+
+        // ===== GLOBAL FUNCTIONS =====
+        window.toggleCart = toggleCart;
+        window.toggleFavorite = toggleFavorite;
+        window.viewMenu = viewMenu;
+        window.closeMenuModal = closeMenuModal;
+        window.addToCartFromMenu = addToCartFromMenu;
+        window.updateQuantity = updateQuantity;
+        window.removeFromCart = removeFromCart;
+        window.processCheckout = processCheckout;
+        window.performSearch = performSearch;
+        window.applyFilters = applyFilters;
+        window.claimOffer = claimOffer;
+        window.showRestaurants = showRestaurants;
+        window.showAllOffers = showAllOffers;
+    </script>
+</body>
+</html>

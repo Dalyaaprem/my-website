@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ Dashboard | GourmetGo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS VARIABLES & RESET ===== */
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E55A2B;
+            --secondary: #2D3047;
+            --accent: #00A896;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --gray: #6C757D;
+            --gray-light: #E9ECEF;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #f8f9fa 100%);
+            color: var(--dark);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* ===== LOADER ===== */
+        #app-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--light);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader-spinner {
+            width: 70px;
+            height: 70px;
+            border: 4px solid var(--gray-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-info {
+            line-height: 1.4;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 80px auto 0;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: var(--gray-light);
+            margin: 1.5rem 0;
+        }
+
+        /* ===== DASHBOARD CONTENT ===== */
+        .dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .welcome-banner h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-banner p {
+            opacity: 0.9;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-change.positive {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+
+        /* ===== RECENT ACTIVITY ===== */
+        .activity-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .activity-item:hover {
+            background: var(--gray-light);
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .activity-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-delivered {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+        }
+
+        .status-cancelled {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+
+        /* ===== ORDERS TABLE ===== */
+        .orders-table {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--gray-light);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .order-id {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-view {
+            background: rgba(0, 168, 150, 0.1);
+            color: var(--accent);
+        }
+
+        .btn-view:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-track {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--primary);
+        }
+
+        .btn-track:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--secondary);
+            color: white;
+            padding: 2rem;
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem;
+                margin-top: 70px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .welcome-banner {
+                padding: 1.5rem;
+            }
+            
+            .welcome-banner h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="app-loader">
+        <div class="loader-spinner"></div>
+        <p>Loading Dashboard...</p>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <span class="brand-text">GourmetGo</span>
+            </a>
+            
+            <div class="user-profile">
+                <div class="user-avatar">AJ</div>
+                <div class="user-info">
+                    <div class="user-name">Alex Johnson</div>
+                    <div class="user-role">Premium Customer</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+    <a href="#" class="menu-item active">
+        <i class="fas fa-tachometer-alt"></i>
+        Dashboard
+    </a>
+    <a href="index.html" class="menu-item">
+        <i class="fas fa-home"></i>
+        Home
+    </a>
+    <a href="restaurants.html" class="menu-item">
+        <i class="fas fa-store"></i>
+        Restaurants
+    </a>
+    <a href="orders.html" class="menu-item">
+        <i class="fas fa-history"></i>
+        Orders
+    </a>
+    <a href="favourite.html" class="menu-item">
+        <i class="fas fa-heart"></i>
+        Favorites
+    </a>
+    <a href="login.html" class="menu-item">
+        <i class="fas fa-sign-in-alt"></i>
+        Login
+    </a>
+    
+    <!-- Keep the rest of the menu items below -->
+    <div class="menu-divider"></div>
+    <a href="#" class="menu-item">
+        <i class="fas fa-user-cog"></i>
+        Settings
+    </a>
+    <a href="#" class="menu-item">
+        <i class="fas fa-question-circle"></i>
+        Help Center
+    </a>
+    <a href="#" class="menu-item">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+    </a>
+</div>
+            
+            <!-- Quick Stats -->
+            <div style="margin-top: 2rem; background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                <h3 style="margin-bottom: 1rem; color: var(--secondary);">Your Stats</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">Total Orders</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">47</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">Total Spent</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">$1,247.50</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">Member Since</div>
+                        <div style="font-size: 1.2rem; font-weight: 600; color: var(--secondary);">March 2023</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h1>Welcome back, Alex! 👋</h1>
+                <p>Here's what's happening with your orders today.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 12%
+                        </span>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Active Orders</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent), var(--secondary));">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 8%
+                        </span>
+                    </div>
+                    <div class="stat-value">24 min</div>
+                    <div class="stat-label">Avg Delivery Time</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #28A745, #20C997);">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 5%
+                        </span>
+                    </div>
+                    <div class="stat-value">4.8</div>
+                    <div class="stat-label">Your Rating</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #6F42C1, #E83E8C);">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <span class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i> 2%
+                        </span>
+                    </div>
+                    <div class="stat-value">$247</div>
+                    <div class="stat-label">Monthly Spending</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-history"></i> Recent Activity
+                    </h2>
+                    <a href="#" style="color: var(--primary); text-decoration: none;">View All</a>
+                </div>
+                
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Order #ORD-7842 Delivered</div>
+                            <div class="activity-time">10 minutes ago • Bella Napoli</div>
+                        </div>
+                        <div class="activity-status status-delivered">Delivered</div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, var(--accent), var(--secondary));">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Order #ORD-7841 On the way</div>
+                            <div class="activity-time">25 minutes ago • Tokyo Sushi</div>
+                        </div>
+                        <div class="activity-status status-pending">In Transit</div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, #28A745, #20C997);">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Order #ORD-7840 Being prepared</div>
+                            <div class="activity-time">40 minutes ago • Burger House</div>
+                        </div>
+                        <div class="activity-status status-pending">Preparing</div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, #6F42C1, #E83E8C);">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Order #ORD-7839 Placed</div>
+                            <div class="activity-time">2 hours ago • Mumbai Masala</div>
+                        </div>
+                        <div class="activity-status status-pending">Confirmed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="orders-table">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-receipt"></i> Recent Orders
+                    </h2>
+                    <a href="#" style="color: var(--primary); text-decoration: none;">View All Orders</a>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Restaurant</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="order-id">#ORD-7842</td>
+                            <td>Bella Napoli</td>
+                            <td>Today, 14:30</td>
+                            <td>$42.99</td>
+                            <td><span class="status-delivered" style="padding: 0.3rem 0.8rem; border-radius: 20px;">Delivered</span></td>
+                            <td>
+                                <button class="action-btn btn-view">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">#ORD-7841</td>
+                            <td>Tokyo Sushi</td>
+                            <td>Today, 13:45</td>
+                            <td>$58.50</td>
+                            <td><span class="status-pending" style="padding: 0.3rem 0.8rem; border-radius: 20px;">In Transit</span></td>
+                            <td>
+                                <button class="action-btn btn-track">Track</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">#ORD-7840</td>
+                            <td>Burger House</td>
+                            <td>Today, 12:15</td>
+                            <td>$24.99</td>
+                            <td><span class="status-pending" style="padding: 0.3rem 0.8rem; border-radius: 20px;">Preparing</span></td>
+                            <td>
+                                <button class="action-btn btn-view">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">#ORD-7839</td>
+                            <td>Mumbai Masala</td>
+                            <td>Yesterday</td>
+                            <td>$36.75</td>
+                            <td><span class="status-delivered" style="padding: 0.3rem 0.8rem; border-radius: 20px;">Delivered</span></td>
+                            <td>
+                                <button class="action-btn btn-view">View</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">#ORD-7838</td>
+                            <td>Parisian Cafe</td>
+                            <td>Dec 10</td>
+                            <td>$18.50</td>
+                            <td><span class="status-delivered" style="padding: 0.3rem 0.8rem; border-radius: 20px;">Delivered</span></td>
+                            <td>
+                                <button class="action-btn btn-view">View</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Favorite Restaurants -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-heart"></i> Favorite Restaurants
+                    </h2>
+                    <a href="restaurants.html" style="color: var(--primary); text-decoration: none;">Browse More</a>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div style="background: var(--light); padding: 1rem; border-radius: 10px; display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                            <i class="fas fa-pizza-slice"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Bella Napoli</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Italian • 4.8★</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--light); padding: 1rem; border-radius: 10px; display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--accent), var(--secondary)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                            <i class="fas fa-fish"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Tokyo Sushi</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Japanese • 4.9★</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--light); padding: 1rem; border-radius: 10px; display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #28A745, #20C997); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                            <i class="fas fa-hamburger"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Burger House</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">American • 4.5★</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 GourmetGo. All rights reserved.</p>
+        <p style="margin-top: 0.5rem; opacity: 0.8; font-size: 0.9rem;">Dashboard Version 2.0</p>
+    </footer>
+
+    <script>
+        // Simple Dashboard JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loader
+            setTimeout(() => {
+                document.getElementById('app-loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('app-loader').style.display = 'none';
+                }, 500);
+            }, 1000);
+
+            // Add click effects to buttons
+            document.querySelectorAll('.action-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const orderId = this.closest('tr').querySelector('.order-id').textContent;
+                    alert(`Viewing details for ${orderId}`);
+                });
+            });
+
+            // Menu item active state
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (!this.href || this.href === '#') {
+                        e.preventDefault();
+                        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ My Orders | GourmetGo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        /* CSS VARIABLES */
+        :root {
+            --primary: #FF6B35;
+            --secondary: #2D3047;
+            --accent: #00A896;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --gray: #6C757D;
+            --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #FF3D00 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 0.5rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* ORDERS CONTAINER */
+        .orders-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .orders-header {
+            margin-bottom: 3rem;
+        }
+
+        .orders-header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .orders-header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        /* ORDERS FILTERS */
+        .orders-filters {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--light);
+            background: white;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ORDERS LIST */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background: var(--light);
+            border-bottom: 2px solid #eee;
+        }
+
+        .order-info h3 {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .order-id {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .order-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .order-status {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-delivered {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+        }
+
+        .status-cancelled {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+
+        .status-preparing {
+            background: rgba(0, 168, 150, 0.1);
+            color: var(--accent);
+        }
+
+        .order-content {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .order-restaurant {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .restaurant-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .restaurant-info h4 {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .restaurant-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .order-items {
+            border-left: 2px solid var(--light);
+            border-right: 2px solid var(--light);
+            padding: 0 2rem;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .item-name {
+            font-weight: 500;
+        }
+
+        .item-quantity {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .item-price {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .order-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+
+        .summary-row.total {
+            border-top: 2px solid var(--light);
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .order-actions {
+            padding: 1.5rem;
+            background: var(--light);
+            border-top: 2px solid #eee;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--light);
+            background: white;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* EMPTY STATE */
+        .empty-orders {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--gray-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-orders h3 {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .empty-orders p {
+            color: var(--gray);
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .browse-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .browse-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* FOOTER */
+        .footer {
+            background: var(--secondary);
+            color: white;
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 992px) {
+            .order-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .order-items {
+                border-left: none;
+                border-right: none;
+                border-top: 2px solid var(--light);
+                border-bottom: 2px solid var(--light);
+                padding: 1.5rem 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .orders-container {
+                padding: 0 1rem;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .order-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <span class="brand-text">GourmetGo</span>
+            </a>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="restaurants.html" class="nav-link">
+                    <i class="fas fa-store"></i> Restaurants
+                </a>
+                <a href="orders.html" class="nav-link active">
+                    <i class="fas fa-history"></i> Orders
+                </a>
+                <a href="favourite.html" class="nav-link">
+                    <i class="fas fa-heart"></i> Favorites
+                </a>
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-user-circle"></i> Dashboard
+                </a>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">AJ</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Orders Container -->
+    <div class="orders-container">
+        <div class="orders-header">
+            <h1>My Orders</h1>
+            <p>Track and manage all your food delivery orders in one place</p>
+        </div>
+
+        <!-- Orders Filters -->
+        <div class="orders-filters">
+            <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
+            <button class="filter-btn" onclick="filterOrders('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterOrders('preparing')">Preparing</button>
+            <button class="filter-btn" onclick="filterOrders('delivered')">Delivered</button>
+            <button class="filter-btn" onclick="filterOrders('cancelled')">Cancelled</button>
+            <button class="filter-btn" onclick="filterOrders('last30')">Last 30 Days</button>
+        </div>
+
+        <!-- Orders List -->
+        <div class="orders-list" id="ordersList">
+            <!-- Orders will be loaded here -->
+        </div>
+
+        <!-- Empty State (hidden when there are orders) -->
+        <div class="empty-orders" id="emptyOrders" style="display: none;">
+            <div class="empty-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h3>No orders yet</h3>
+            <p>You haven't placed any orders. Browse our restaurants and discover delicious food options near you!</p>
+            <a href="restaurants.html" class="browse-btn">
+                <i class="fas fa-store"></i> Browse Restaurants
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 GourmetGo. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sample orders data
+        const orders = [
+            {
+                id: 'ORD-7842',
+                date: 'Today, 14:30',
+                status: 'delivered',
+                restaurant: {
+                    name: 'Bella Napoli',
+                    type: 'Italian • Pizza',
+                    icon: 'fa-pizza-slice'
+                },
+                items: [
+                    { name: 'Margherita Pizza', quantity: 1, price: 16.99 },
+                    { name: 'Garlic Bread', quantity: 1, price: 4.99 },
+                    { name: 'Coca-Cola', quantity: 2, price: 2.99 }
+                ],
+                subtotal: 27.96,
+                delivery: 2.99,
+                tax: 2.51,
+                total: 33.46
+            },
+            {
+                id: 'ORD-7841',
+                date: 'Today, 13:45',
+                status: 'preparing',
+                restaurant: {
+                    name: 'Tokyo Sushi',
+                    type: 'Japanese • Sushi',
+                    icon: 'fa-fish'
+                },
+                items: [
+                    { name: 'Salmon Sashimi', quantity: 1, price: 22.99 },
+                    { name: 'California Roll', quantity: 1, price: 9.99 },
+                    { name: 'Miso Soup', quantity: 1, price: 2.99 }
+                ],
+                subtotal: 35.97,
+                delivery: 0.00,
+                tax: 3.24,
+                total: 39.21
+            },
+            {
+                id: 'ORD-7840',
+                date: 'Yesterday, 18:20',
+                status: 'pending',
+                restaurant: {
+                    name: 'Burger House',
+                    type: 'American • Burgers',
+                    icon: 'fa-hamburger'
+                },
+                items: [
+                    { name: 'Premium Burger', quantity: 1, price: 14.99 },
+                    { name: 'French Fries', quantity: 1, price: 3.99 }
+                ],
+                subtotal: 18.98,
+                delivery: 2.99,
+                tax: 1.71,
+                total: 23.68
+            },
+            {
+                id: 'ORD-7839',
+                date: 'Dec 10, 2024',
+                status: 'delivered',
+                restaurant: {
+                    name: 'Mumbai Masala',
+                    type: 'Indian • Curry',
+                    icon: 'fa-pepper-hot'
+                },
+                items: [
+                    { name: 'Butter Chicken', quantity: 1, price: 18.99 },
+                    { name: 'Naan Bread', quantity: 2, price: 3.99 },
+                    { name: 'Mango Lassi', quantity: 1, price: 4.99 }
+                ],
+                subtotal: 31.96,
+                delivery: 2.99,
+                tax: 2.88,
+                total: 37.83
+            },
+            {
+                id: 'ORD-7838',
+                date: 'Dec 8, 2024',
+                status: 'cancelled',
+                restaurant: {
+                    name: 'Parisian Cafe',
+                    type: 'French • Bakery',
+                    icon: 'fa-coffee'
+                },
+                items: [
+                    { name: 'Croissant & Coffee', quantity: 1, price: 8.99 }
+                ],
+                subtotal: 8.99,
+                delivery: 2.99,
+                tax: 0.81,
+                total: 12.79
+            }
+        ];
+
+        // Load orders on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOrders();
+            setupFilterButtons();
+        });
+
+        function loadOrders(filter = 'all') {
+            const ordersList = document.getElementById('ordersList');
+            const emptyOrders = document.getElementById('emptyOrders');
+            
+            // Filter orders
+            let filteredOrders = orders;
+            if (filter !== 'all') {
+                filteredOrders = orders.filter(order => {
+                    if (filter === 'last30') {
+                        // Simplified date filtering (in real app, use actual dates)
+                        return order.id >= 'ORD-7838';
+                    }
+                    return order.status === filter;
+                });
+            }
+            
+            // Clear existing orders
+            ordersList.innerHTML = '';
+            
+            // Show empty state if no orders
+            if (filteredOrders.length === 0) {
+                emptyOrders.style.display = 'block';
+                return;
+            }
+            
+            // Hide empty state
+            emptyOrders.style.display = 'none';
+            
+            // Add orders to the list
+            filteredOrders.forEach(order => {
+                const orderCard = document.createElement('div');
+                orderCard.className = 'order-card';
+                orderCard.innerHTML = `
+                    <div class="order-header">
+                        <div class="order-info">
+                            <h3>Order <span class="order-id">${order.id}</span></h3>
+                            <div class="order-date">${order.date}</div>
+                        </div>
+                        <div class="order-status status-${order.status}">${getStatusText(order.status)}</div>
+                    </div>
+                    
+                    <div class="order-content">
+                        <div class="order-restaurant">
+                            <div class="restaurant-icon">
+                                <i class="fas ${order.restaurant.icon}"></i>
+                            </div>
+                            <div class="restaurant-info">
+                                <h4>${order.restaurant.name}</h4>
+                                <p>${order.restaurant.type}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="order-items">
+                            <h4 style="margin-bottom: 1rem;">Order Items</h4>
+                            <div class="items-list">
+                                ${order.items.map(item => `
+                                    <div class="item-row">
+                                        <div class="item-name">${item.name}</div>
+                                        <div class="item-quantity">x${item.quantity}</div>
+                                        <div class="item-price">$${item.price.toFixed(2)}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="order-summary">
+                            <h4 style="margin-bottom: 1rem;">Order Summary</h4>
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span>$${order.subtotal.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Delivery Fee</span>
+                                <span>$${order.delivery.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Tax</span>
+                                <span>$${order.tax.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total</span>
+                                <span>$${order.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-actions">
+                        <button class="action-btn" onclick="trackOrder('${order.id}')">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Track Order
+                        </button>
+                        ${order.status === 'delivered' ? `
+                            <button class="action-btn" onclick="reorder('${order.id}')">
+                                <i class="fas fa-redo"></i>
+                                Reorder
+                            </button>
+                            <button class="action-btn primary" onclick="rateOrder('${order.id}')">
+                                <i class="fas fa-star"></i>
+                                Rate Order
+                            </button>
+                        ` : ''}
+                        ${order.status === 'pending' ? `
+                            <button class="action-btn" onclick="cancelOrder('${order.id}')" style="color: var(--danger);">
+                                <i class="fas fa-times"></i>
+                                Cancel Order
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                
+                ordersList.appendChild(orderCard);
+            });
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'Pending',
+                'preparing': 'Preparing',
+                'delivered': 'Delivered',
+                'cancelled': 'Cancelled'
+            };
+            return statusMap[status] || status;
+        }
+
+        function setupFilterButtons() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function filterOrders(filterType) {
+            loadOrders(filterType);
+        }
+
+        // Order actions
+        function trackOrder(orderId) {
+            alert(`Tracking order ${orderId}...\nLive tracking will be available soon!`);
+        }
+
+        function reorder(orderId) {
+            if (confirm(`Add all items from order ${orderId} to cart?`)) {
+                alert('Items added to cart!');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function rateOrder(orderId) {
+            const rating = prompt('Rate your order (1-5 stars):');
+            if (rating >= 1 && rating <= 5) {
+                alert(`Thank you for your ${rating}-star rating for order ${orderId}!`);
+            }
+        }
+
+        function cancelOrder(orderId) {
+            if (confirm(`Are you sure you want to cancel order ${orderId}?`)) {
+                alert(`Order ${orderId} has been cancelled.`);
+                loadOrders(); // Refresh the list
+            }
+        }
+    </script>
+</body>
+</html>
